@@ -3,10 +3,10 @@
 const officialLeaderboardUrl = 'https://raw.githubusercontent.com/exofri/ensim-trade-center/main/docs/data/leaderboard.json';
 const leaderboardRefreshMs = 60_000;
 const series = [
-  { id: 'clement', name: 'Clément', color: '#006a54', width: 3 },
-  { id: 'random_trader', name: 'Trader aléatoire', color: '#285bae', width: 1.7 },
-  { id: 'random_buyer', name: 'Acheteur aléatoire', color: '#7846a1', width: 1.7 },
-  { id: 'random_seller', name: 'Vendeur aléatoire', color: '#a64e20', width: 1.7 },
+  { id: 'clement', name: 'Clément', color: '--trace-own', width: 3 },
+  { id: 'random_trader', name: 'Trader aléatoire', color: '--trace-trader', width: 1.7 },
+  { id: 'random_buyer', name: 'Acheteur aléatoire', color: '--trace-buyer', width: 1.7 },
+  { id: 'random_seller', name: 'Vendeur aléatoire', color: '--trace-seller', width: 1.7 },
 ];
 const number = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 const price = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -27,6 +27,27 @@ let plotBounds;
 const priceChartObserver = new ResizeObserver((entries) => {
   for (const { target } of entries) target.redraw();
 });
+
+const themeButtons = [...document.querySelectorAll('[data-theme-choice]')];
+
+function syncThemeButtons() {
+  for (const button of themeButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === document.documentElement.dataset.theme));
+  }
+}
+
+for (const button of themeButtons) {
+  button.addEventListener('click', () => {
+    const theme = button.dataset.themeChoice;
+    if (document.documentElement.dataset.theme === theme) return;
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('ensim-theme', theme); } catch {}
+    syncThemeButtons();
+    drawChart();
+    for (const chart of document.querySelectorAll('.price-chart')) chart.redraw();
+  });
+}
+syncThemeButtons();
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -140,7 +161,7 @@ function renderPerformance() {
   $('legend').replaceChildren(...series.map(({ name, color }) => {
     const item = element('li');
     const swatch = element('span', undefined, 'swatch');
-    swatch.style.background = color;
+    swatch.style.background = `var(${color})`;
     swatch.setAttribute('aria-hidden', 'true');
     item.append(swatch, document.createTextNode(name));
     return item;
@@ -169,7 +190,9 @@ function drawChart() {
   canvas.height = height * pixelRatio;
   const ctx = canvas.getContext('2d');
   ctx.scale(pixelRatio, pixelRatio);
-  const padding = { left: 65, right: 18, top: 15, bottom: 30 };
+  const style = getComputedStyle(canvas);
+  const themed = (name) => style.getPropertyValue(name).trim();
+  const padding = { left: measure === 'values' ? 74 : 60, right: 18, top: 15, bottom: 30 };
   const spanX = width - padding.left - padding.right;
   const spanY = height - padding.top - padding.bottom;
   const firstTurn = points[0].turn;
@@ -189,9 +212,9 @@ function drawChart() {
   if (measure !== 'risk') max += buffer;
   const y = (value) => padding.top + spanY * (max - value) / (max - min);
 
-  ctx.font = '12px system-ui';
-  ctx.fillStyle = '#48635f';
-  ctx.strokeStyle = '#dde9e4';
+  ctx.font = `12px ${themed('--mono')}`;
+  ctx.fillStyle = themed('--chart-muted');
+  ctx.strokeStyle = themed('--chart-grid');
   ctx.lineWidth = 1;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
@@ -211,8 +234,22 @@ function drawChart() {
     ctx.fillText(points[index].turn, x(points[index].turn), height - 14);
   }
 
+  if (points.length > 1 && points.every((row) => Number.isFinite(row[measure].clement))) {
+    const bottom = height - padding.bottom;
+    const area = ctx.createLinearGradient(0, padding.top, 0, bottom);
+    area.addColorStop(0, themed('--chart-glow'));
+    area.addColorStop(1, themed('--chart-transparent'));
+    ctx.fillStyle = area;
+    ctx.beginPath();
+    ctx.moveTo(x(firstTurn), bottom);
+    for (const entry of points) ctx.lineTo(x(entry.turn), y(entry[measure].clement));
+    ctx.lineTo(x(lastTurn), bottom);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   for (const { id, color, width: strokeWidth } of [...series].reverse()) {
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = themed(color);
     ctx.lineWidth = strokeWidth;
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -228,7 +265,7 @@ function drawChart() {
   }
 
   const row = points[Number($('cursor').value)] ?? points.at(-1);
-  ctx.strokeStyle = '#728f89';
+  ctx.strokeStyle = themed('--chart-cursor');
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 4]);
   ctx.beginPath();
@@ -238,7 +275,7 @@ function drawChart() {
   ctx.setLineDash([]);
   for (const { id, color } of series) {
     if (!Number.isFinite(row[measure][id])) continue;
-    ctx.fillStyle = color;
+    ctx.fillStyle = themed(color);
     ctx.beginPath();
     ctx.arc(x(row.turn), y(row[measure][id]), 4, 0, 2 * Math.PI);
     ctx.fill();
@@ -274,6 +311,9 @@ function productChart(product, entries, signal) {
     canvas.height = height * ratio;
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
+    const style = getComputedStyle(canvas);
+    const themed = (name) => style.getPropertyValue(name).trim();
+    const accent = themed('--product-color');
     const left = 48;
     const right = width - 11;
     const top = 12;
@@ -291,13 +331,13 @@ function productChart(product, entries, signal) {
       ctx.stroke();
     }
 
-    ctx.font = '11px system-ui';
-    ctx.fillStyle = '#48635f';
+    ctx.font = `11px ${themed('--mono')}`;
+    ctx.fillStyle = themed('--chart-muted');
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < 4; i++) {
       const value = (high + margin) - (high - low + 2 * margin) * i / 3;
-      horizontal(y(value), '#dde9e4');
+      horizontal(y(value), themed('--chart-grid'));
       ctx.fillText(number.format(value), left - 6, y(value));
     }
     ctx.textAlign = 'center';
@@ -306,11 +346,11 @@ function productChart(product, entries, signal) {
     }
     ctx.setLineDash([5, 4]);
     ctx.lineWidth = 1.5;
-    if (Number.isFinite(buy)) horizontal(y(buy), '#006a54');
-    if (Number.isFinite(sell)) horizontal(y(sell), '#a1482d');
+    if (Number.isFinite(buy)) horizontal(y(buy), themed('--trace-buy-limit'));
+    if (Number.isFinite(sell)) horizontal(y(sell), themed('--trace-sell-limit'));
     ctx.setLineDash([]);
 
-    ctx.strokeStyle = '#285bae';
+    ctx.strokeStyle = accent;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -323,7 +363,7 @@ function productChart(product, entries, signal) {
 
     const row = entries[selected];
     const x = turnPosition(row.turn);
-    ctx.strokeStyle = '#728f89';
+    ctx.strokeStyle = themed('--chart-cursor');
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
@@ -333,7 +373,7 @@ function productChart(product, entries, signal) {
     ctx.setLineDash([]);
     ctx.beginPath();
     ctx.arc(x, y(row[product]), 4, 0, 2 * Math.PI);
-    ctx.fillStyle = '#285bae';
+    ctx.fillStyle = accent;
     ctx.fill();
     readout.textContent = `Tour ${row.turn} · Prix ${price.format(row[product])}`;
   }
@@ -374,9 +414,14 @@ function renderSignals() {
   const history = data.market?.prices ?? [];
   const recent = maxRows ? history.slice(-maxRows) : history;
   $('signals').replaceChildren(...Object.entries(last.products).map(([product, entry]) => {
-    const card = element('article', undefined, 'card');
+    const card = element('article', undefined, 'card signal-card');
+    card.dataset.product = product;
     const heading = element('div', undefined, 'signal-header');
-    heading.append(element('h2', `Produit ${product}`), orderBadge(entry.signal));
+    const name = element('div', undefined, 'product-heading');
+    const mark = element('span', product, 'product-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    name.append(mark, element('h3', `Produit ${product}`));
+    heading.append(name, orderBadge(entry.signal));
     const stock = element('p', 'Stock détenu · ', 'stock-line');
     stock.append(element('strong', `${format(number, data.market?.stocks?.[product])} unités`));
     const values = element('dl', undefined, 'signal-values');

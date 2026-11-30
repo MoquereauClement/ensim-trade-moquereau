@@ -4,37 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Tableau de bord du portefeuille de Clément Moquereau sur le marché ENSIM Trade Center.">
-  <title>ENSIM Trade Center · Portefeuille de Clément</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./dashboard.js?v=3" defer></script>
+  <title>Poste de marché · ENSIM Trade Center</title>
+  <script>
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('ensim-theme'); } catch {}
+      const preference = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : preference;
+    })();
+  </script>
+  <link rel="stylesheet" href="./style.css?v=poste-marche">
+  <script src="./dashboard.js?v=poste-marche" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
   <header class="masthead">
     <div class="shell header-inner">
-      <a class="wordmark" href="./"><span aria-hidden="true">E</span> ENSIM Trade Center</a>
-      <div class="header-actions"><span id="market-round">Dernier tour publié</span><button id="refresh" type="button">Actualiser</button></div>
+      <a class="wordmark" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ENSIM <small>Trade Center</small></span></a>
+      <nav class="section-nav" aria-label="Sections du tableau de bord">
+        <a href="#performance">Portefeuille</a><a href="#produits">Produits</a><a href="#decisions">Journal</a><a href="#leaderboard">Classement</a>
+      </nav>
+      <div class="theme-switch" role="group" aria-label="Thème du tableau de bord">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Clair</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Sombre</button>
+      </div>
     </div>
   </header>
-  <main class="shell">
-    <div class="intro">
-      <div><p class="eyebrow">Marché simulé · Clément Moquereau</p><h1>Suivi du portefeuille</h1></div>
-      <p id="status" role="status">Chargement des données…</p>
-    </div>
+  <main class="shell" id="main">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-title">
+        <p class="eyebrow">Marché simulé · TP 2</p>
+        <h1 id="page-title">Poste de <em>marché</em></h1>
+        <p class="owner">Portefeuille de Clément Moquereau</p>
+      </div>
+      <div class="market-status">
+        <div class="market-status-top"><strong id="market-round">Dernier tour publié</strong><button id="refresh" type="button">Actualiser</button></div>
+        <p id="status" role="status">Chargement des données…</p>
+      </div>
+    </section>
     <div class="metrics" aria-label="Indicateurs du portefeuille">
-      <article class="card metric"><h2>Valeur du portefeuille</h2><strong id="value">—</strong><p>Argent et stock au prix du marché</p></article>
-      <article class="card metric"><h2>Cash disponible</h2><strong id="cash">—</strong><p>Argent disponible pour les achats</p></article>
-      <article class="card metric"><h2>Rendement observé</h2><strong id="return">—</strong><p id="return-note">Depuis le premier classement disponible</p></article>
-      <article class="card metric"><h2>Baisse maximale</h2><strong id="drawdown">—</strong><p>Plus fort recul depuis un sommet</p></article>
+      <article class="metric metric-capital"><h2>Valeur du portefeuille</h2><strong id="value">—</strong><p>Cash et positions</p></article>
+      <article class="metric"><h2>Cash disponible</h2><strong id="cash">—</strong><p>Disponible pour les achats</p></article>
+      <article class="metric"><h2>Rendement observé</h2><strong id="return">—</strong><p id="return-note">Depuis le premier classement</p></article>
+      <article class="metric"><h2>Baisse maximale</h2><strong id="drawdown">—</strong><p>Depuis un sommet</p></article>
     </div>
 
-    <section class="card performance" aria-labelledby="performance-title">
+    <section class="card performance" id="performance" aria-labelledby="performance-title">
       <div class="section-heading">
         <div><h2 id="performance-title">Portefeuille et références</h2><p id="chart-note">Valeurs du classement officiel</p></div>
         <div class="chart-controls">
-          <label for="chart-mode">Mesure</label>
-          <select id="chart-mode"><option value="value">Valeur</option><option value="risk">Recul depuis le sommet</option></select>
-          <label for="chart-range">Période</label>
-          <select id="chart-range"><option value="0">Tout l’historique</option><option value="20">20 derniers relevés</option><option value="50">50 derniers relevés</option></select>
+          <span class="control-group"><label for="chart-mode">Mesure</label><select id="chart-mode"><option value="value">Valeur</option><option value="risk">Recul depuis le sommet</option></select></span>
+          <span class="control-group"><label for="chart-range">Période</label><select id="chart-range"><option value="0">Tout l’historique</option><option value="20">20 derniers relevés</option><option value="50">50 derniers relevés</option></select></span>
         </div>
       </div>
       <ul class="legend" id="legend"></ul>
@@ -43,7 +63,7 @@
       <p id="chart-empty" class="empty" hidden>Aucun classement disponible.</p>
     </section>
 
-    <section class="signals-section" aria-labelledby="signals-title">
+    <section class="signals-section" id="produits" aria-labelledby="signals-title">
       <div class="section-heading">
         <div><h2 id="signals-title">Positions et prix par produit</h2><p id="signals-note">Derniers ordres calculés</p></div>
         <label class="filter" for="price-range">Historique <select id="price-range"><option value="30">30 tours</option><option value="60" selected>60 tours</option><option value="120">120 tours</option><option value="0">Tous les tours</option></select></label>
@@ -57,7 +77,7 @@
       <div class="signals" id="signals"><p class="empty">En attente du premier calcul.</p></div>
     </section>
 
-    <section class="card journal" aria-labelledby="journal-title">
+    <section class="card journal" id="decisions" aria-labelledby="journal-title">
       <div class="section-heading"><div><h2 id="journal-title">Journal des décisions</h2><p>Les quantités indiquent les ordres transmis au marché.</p></div><label class="filter" for="product-filter">Produit <select id="product-filter"><option value="">Tous</option><option>A</option><option>B</option><option>C</option></select></label></div>
       <div class="table-scroll"><table><thead><tr><th>Tour observé</th><th>Calcul</th><th>Produit</th><th>Ordre</th><th>Motif</th></tr></thead><tbody id="journal"></tbody></table></div>
       <p id="journal-empty" class="empty">En attente du premier calcul.</p>
