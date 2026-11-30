@@ -139,6 +139,19 @@ class StrategyTests(unittest.TestCase):
                 self.assertEqual(result["A"], expected)
                 self.assertLessEqual(abs(result["A"]) * 100, units)
 
+    def test_large_stocks_sell_only_the_surplus_above_the_threshold(self):
+        rising = [10, 10.1, 13]
+        self.assertEqual(self.run_main(rising, units=200)["A"], 0)
+        for p in ("A", "B"):
+            with self.subTest(product=p):
+                self.assertEqual(self.run_main(rising, units=230)[p], -0.3)
+                self.assertEqual(self.run_main(rising, units=500)[p], -1.0)
+
+    def test_confirmation_only_controls_sales_at_200_units_or_less(self):
+        falling = [1, 10.3, 11.3, 10.5]
+        self.assertEqual(self.run_main(falling, units=200)["A"], -1.0)
+        self.assertEqual(self.run_main(falling, units=201)["A"], 0)
+
     def test_main_with_empty_history(self):
         result = self.run_main([])
         self.assertEqual([result[p] for p in ["A", "B", "C"]], [0, 0, 0])

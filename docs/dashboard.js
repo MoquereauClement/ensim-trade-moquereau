@@ -398,6 +398,7 @@ function productChart(product, entries, signal) {
 }
 
 function sellDistance(entry) {
+  if (entry.signal < 0 && entry.mode === 'direct_sale') return 'Prix au-dessus du seuil · Vente du surplus.';
   if (entry.signal < 0) return 'Seuil atteint au tour précédent · Vente confirmée par la baisse.';
   if (!Number.isFinite(entry.sell_limit) || entry.price <= 0) return 'Seuil de vente indisponible.';
   const gap = entry.sell_limit - entry.price;

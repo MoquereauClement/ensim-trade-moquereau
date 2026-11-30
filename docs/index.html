@@ -14,7 +14,7 @@
     })();
   </script>
   <link rel="stylesheet" href="./style.css?v=poste-marche">
-  <script src="./dashboard.js?v=poste-marche" defer></script>
+  <script src="./dashboard.js?v=stock-200" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -73,7 +73,7 @@
         <li><span class="price-key buy-key" aria-hidden="true"></span>Seuil d’achat actuel</li>
         <li><span class="price-key sell-key" aria-hidden="true"></span>Seuil de vente actuel</li>
       </ul>
-      <p class="price-guide">Pour A et B, le bot compare le sommet du tour précédent au seuil de vente, puis vérifie que le prix a baissé.</p>
+      <p class="price-guide">Pour A et B, le bot vend le surplus au-dessus de 200 unités dès que le prix dépasse le seuil. À 200 unités ou moins, il attend la confirmation d’un sommet.</p>
       <div class="signals" id="signals"><p class="empty">En attente du premier calcul.</p></div>
     </section>
 

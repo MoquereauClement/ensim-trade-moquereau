@@ -80,7 +80,7 @@ class RoundUpdateTests(unittest.TestCase):
                 for t, price in enumerate([10.1318, 12.7085, 12.7545, 12.5694], 387)
             ],
         }
-        holdings = {"money": 957.39, "products": {"B": 1000}}
+        holdings = {"money": 957.39, "products": {"B": 200}}
         leaderboard = {"generated_at": timestamp, "leaderboard": []}
         with tempfile.TemporaryDirectory() as folder:
             data_path = Path(folder) / "observations.json"

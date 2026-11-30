@@ -10,6 +10,7 @@ HOLDINGS_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/main
 MIN_MONEY_RESERVE = 50 # never let a buy signal spend below this much money
 TARGET_TOLERANCE = 0.07  # Marge commune pour A, B et C, à l'achat et à la vente
 TRADE_SIGNAL = 1.0  # 100 unités maximum par ordre
+DIRECT_SALE_STOCK_THRESHOLD = 200
 LIQUIDATE_PRODUCTS = frozenset({"C"})  # Vendre à chaque tour jusqu'à épuisement du stock.
 CYCLE_RULES = {
     "B": {"drop": 0.174, "rise": 0.349, "reversal": 0.05},
@@ -102,6 +103,11 @@ def apply_budget_guard(raw_signal, money, price, reserve=MIN_MONEY_RESERVE):
     # Arrondir vers le bas pour ne pas dépenser au-delà de la réserve.
     return math.floor(max_affordable_units * 10) / 1000
 
+
+def uses_direct_sale(product, stock):
+    return product in ("A", "B") and stock > DIRECT_SALE_STOCK_THRESHOLD
+
+
 def build_decision(market, holdings):
     products = market["products"]
     history = market["history"]
@@ -128,10 +134,18 @@ def build_decision(market, holdings):
             continue
 
         raw = compute_signal(prices, p)
+        available = max(0.0, holdings["products"][p])
+        if uses_direct_sale(p, available):
+            _, sell_limit = signal_limits(prices, p)
+            if sell_limit is not None and current_price > sell_limit:
+                surplus = available - DIRECT_SALE_STOCK_THRESHOLD
+                decision[p] = -min(TRADE_SIGNAL, math.floor(surplus * 10) / 1000)
+                continue
+            raw = max(0.0, raw)
+
         guarded = apply_budget_guard(raw, remaining_money, current_price)
         if guarded < 0:
             # Pas de vente de produits que l'on ne possède pas.
-            available = max(0.0, holdings["products"][p])
             guarded = -min(abs(guarded), math.floor(available * 10) / 1000)
         decision[p] = round(guarded, 3)
         if decision[p] > 0:

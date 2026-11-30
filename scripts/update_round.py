@@ -13,7 +13,7 @@ TRADERS = ("clement", "random_trader", "random_buyer", "random_seller")
 DATA_PATH = Path(__file__).resolve().parents[1] / "docs" / "data" / "observations.json"
 
 
-def describe_order(prices, product, signal):
+def describe_order(prices, product, signal, stock):
     current = prices[-1]
     if product in algorithm.LIQUIDATE_PRODUCTS:
         if not math.isfinite(current) or current <= 0:
@@ -26,13 +26,22 @@ def describe_order(prices, product, signal):
                 "mode": "liquidation", "reason": reason}
 
     buy, sell = algorithm.signal_limits(prices, product)
+    direct = algorithm.uses_direct_sale(product, stock)
+    raw = algorithm.compute_signal(prices, product) if signal == 0 else 0
     reason = "Historique insuffisant pour établir un seuil."
     if signal > 0:
         reason = "Rebond dans la zone d’achat."
+    elif direct and signal < 0:
+        reason = "Vente du surplus de stock. Le prix actuel dépasse le seuil de vente."
     elif signal < 0:
         reason = "Sommet au-dessus du seuil de vente, puis baisse confirmée."
-    elif algorithm.compute_signal(prices, product):
+    elif raw > 0 or (raw < 0 and not direct):
         reason = "Ordre ramené à zéro par le budget ou le stock."
+    elif direct and sell is not None:
+        if current <= sell:
+            reason = "Stock supérieur à 200. Le prix actuel doit dépasser le seuil de vente."
+        else:
+            reason = "Surplus de stock inférieur à la taille minimale d’un ordre."
     elif buy is not None or sell is not None:
         before, previous, current = prices[-3:]
         if before > previous < current:
@@ -41,7 +50,10 @@ def describe_order(prices, product, signal):
             reason = "Sommet sous le seuil de vente." if sell is not None else "Retournement sans seuil de vente disponible."
         else:
             reason = "Aucun retournement sur les trois derniers prix."
-    return {"price": current, "signal": signal, "buy_limit": buy, "sell_limit": sell, "reason": reason}
+    order = {"price": current, "signal": signal, "buy_limit": buy, "sell_limit": sell, "reason": reason}
+    if direct:
+        order["mode"] = "direct_sale"
+    return order
 
 
 def performance_point(row, leaderboard):
@@ -100,7 +112,7 @@ def update_round(market, holdings, leaderboard, data_path=DATA_PATH, decision_pa
     }
     decision = algorithm.build_decision(market, holdings)
     products = {
-        name: describe_order([entry[name] for entry in history], name, decision[name])
+        name: describe_order([entry[name] for entry in history], name, decision[name], holdings["products"][name])
         for name in product_names
     }
     same_turn = last_decision is not None and turn == last_decision["turn"]
