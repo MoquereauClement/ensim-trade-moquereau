@@ -37,6 +37,10 @@ class RoundUpdateTests(unittest.TestCase):
             decision = json.loads(decision_path.read_text(encoding="utf-8"))
             self.assertEqual(observation["decisions"][0]["products"]["A"]["signal"], 1.0)
             self.assertEqual(decision["A"], 1.0)
+            self.assertEqual(decision["C"], -1.0)
+            c = observation["decisions"][0]["products"]["C"]
+            self.assertEqual(c["mode"], "liquidation")
+            self.assertIsNone(c["sell_limit"])
             self.assertEqual(observation["performance"][0]["values"], {"clement": 18000, "random_trader": 17000})
             self.assertEqual(observation["leaderboard"], {
                 "turn": 371, "at": timestamp, "rows": leaderboard["leaderboard"],

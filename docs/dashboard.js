@@ -380,12 +380,16 @@ function renderSignals() {
     const stock = element('p', 'Stock détenu · ', 'stock-line');
     stock.append(element('strong', `${format(number, data.market?.stocks?.[product])} unités`));
     const values = element('dl', undefined, 'signal-values');
-    for (const [name, value] of [['Prix', entry.price], ['Achat ≤', entry.buy_limit], ['Vente ≥', entry.sell_limit]]) {
+    const indicators = [['Prix', entry.price]];
+    if (entry.mode !== 'liquidation') indicators.push(['Achat ≤', entry.buy_limit], ['Vente ≥', entry.sell_limit]);
+    for (const [name, value] of indicators) {
       const pair = element('div');
       pair.append(element('dt', name), element('dd', format(price, value)));
       values.append(pair);
     }
-    card.append(heading, stock, values, element('p', sellDistance(entry), 'sell-gap'));
+    card.append(heading, stock, values);
+    if (entry.mode === 'liquidation') card.append(element('p', 'Vente continue', 'sell-gap'));
+    else card.append(element('p', sellDistance(entry), 'sell-gap'));
     const rows = recent.filter((row) => Number.isFinite(row[product]));
     if (rows.length) card.append(...productChart(product, rows, entry));
     card.append(element('p', entry.reason, 'signal-reason'));

@@ -10,6 +10,7 @@ HOLDINGS_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/main
 MIN_MONEY_RESERVE = 50 # never let a buy signal spend below this much money
 TARGET_TOLERANCE = 0.07  # Marge commune pour A, B et C, à l'achat et à la vente
 TRADE_SIGNAL = 1.0  # 100 unités maximum par ordre
+LIQUIDATE_PRODUCTS = frozenset({"C"})  # Vendre à chaque tour jusqu'à épuisement du stock.
 CYCLE_RULES = {
     "B": {"drop": 0.174, "rise": 0.349, "reversal": 0.05},
     "C": {"drop": 0.400, "rise": 0.565, "reversal": 0.10},
@@ -109,11 +110,24 @@ def build_decision(market, holdings):
     remaining_money = holdings["money"]
     for p in products:
         prices = [row[p] for row in history]
-        raw = compute_signal(prices, p)
         current_price = prices[-1] if prices else 0
-        if current_price <= 0:
+        if not math.isfinite(current_price) or current_price <= 0:
             decision[p] = 0.0
             continue
+        if p in LIQUIDATE_PRODUCTS:
+            available = holdings["products"][p]
+            if available > 0:
+                # Le marché borne la vente au stock. Arrondir vers le haut si
+                # la conversion du dernier reliquat perd une fraction d’unité.
+                signal = available / 100
+                if signal * 100 < available:
+                    signal = math.nextafter(signal, math.inf)
+                decision[p] = -min(TRADE_SIGNAL, signal)
+            else:
+                decision[p] = 0.0
+            continue
+
+        raw = compute_signal(prices, p)
         guarded = apply_budget_guard(raw, remaining_money, current_price)
         if guarded < 0:
             # Pas de vente de produits que l'on ne possède pas.

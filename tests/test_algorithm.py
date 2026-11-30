@@ -104,11 +104,11 @@ class StrategyTests(unittest.TestCase):
                 algorithm.main()
             return json.loads(destination.read_text(encoding="utf-8"))
 
-    def test_main_can_trade_all_three_products(self):
+    def test_main_can_buy_a_and_b_while_liquidating_c(self):
         result = self.run_main([20, 10.3, 9.3, 9.8], money=4000)
         self.assertEqual(result["A"], 1.0)
         self.assertEqual(result["B"], 1.0)
-        self.assertEqual(result["C"], 1.0)
+        self.assertEqual(result["C"], -1.0)
         self.assertTrue(result["updated_at"].endswith("Z"))
 
     def test_simultaneous_buys_share_one_budget(self):
@@ -117,14 +117,20 @@ class StrategyTests(unittest.TestCase):
         self.assertLessEqual(spent, 1500 - algorithm.MIN_MONEY_RESERVE)
         self.assertEqual(result["A"], 1.0)
         self.assertEqual(result["B"], 0.479)
-        self.assertEqual(result["C"], 0)
+        self.assertEqual(result["C"], -1.0)
 
     def test_sales_are_not_counted_as_available_cash(self):
-        with patch.object(algorithm, "compute_signal", side_effect=[-1.0, 1.0, 1.0]):
+        with patch.object(algorithm, "compute_signal", side_effect=[-1.0, 1.0]):
             result = self.run_main([10, 9, 10], money=50)
         self.assertEqual(result["A"], -1.0)
         self.assertEqual(result["B"], 0)
-        self.assertEqual(result["C"], 0)
+        self.assertEqual(result["C"], -1.0)
+
+    def test_c_liquidation_caps_each_sale_and_stops_at_an_empty_stock(self):
+        for units, expected in [(150, -1.0), (30, -0.3), (0.04, -0.0004), (0, 0)]:
+            with self.subTest(units=units):
+                result = self.run_main([20, 10.3, 9.3, 9.8], units=units)
+                self.assertAlmostEqual(result["C"], expected)
 
     def test_main_caps_sales_to_owned_units(self):
         for units, expected in [(0, 0), (2.56, -0.025), (30, -0.3), (150, -1.0)]:

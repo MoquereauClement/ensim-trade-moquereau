@@ -2,7 +2,7 @@
 
 Clément Moquereau · TP 2 de Business Intelligence
 
-L’objectif est de faire progresser la valeur totale du portefeuille tout en limitant les reculs depuis ses meilleurs niveaux. La stratégie compare les trois derniers prix de chaque produit pour confirmer un retournement dans une zone d’achat ou après un sommet dans la zone de vente. Sur 371 tours rejoués, elle gagne 75,61 % avec une marge commune de 7 % et des ordres de 100 unités au maximum. Le vendeur aléatoire subit une baisse maximale beaucoup plus faible, ce qui illustre le compromis entre rendement et exposition au marché.
+L’objectif est de faire progresser la valeur totale du portefeuille tout en limitant les reculs depuis ses meilleurs niveaux. La stratégie historique compare les trois derniers prix de chaque produit pour confirmer un retournement dans une zone d’achat ou après un sommet dans la zone de vente. Sur 371 tours rejoués, elle gagne 75,61 % avec une marge commune de 7 % et des ordres de 100 unités au maximum. Le vendeur aléatoire subit une baisse maximale beaucoup plus faible, ce qui illustre le compromis entre rendement et exposition au marché.
 
 ## Règles de décision
 
@@ -16,13 +16,15 @@ Pour les trois produits, le seuil d’achat est la cible majorée de 7 % et le s
 
 Le plafond est de 100 unités par produit et par tour. Les ventes sont limitées au stock. Les achats se partagent le budget dans l’ordre A, B, C et laissent une réserve de 50 au prix observé. Le prix d’exécution du tour suivant peut changer le montant effectivement dépensé.
 
+Le 30 novembre, le mode de vente continue a remplacé les signaux de C dans le bot. Il envoie jusqu’à 100 unités à vendre par tour jusqu’à épuisement du stock. Les rachats de C sont désactivés. A et B suivent la stratégie de retournement décrite ci-dessus.
+
 ## Simulation historique
 
 Le portefeuille initial contient 1 000 d’argent et 1 000 unités de chaque produit. Il vaut 17 374 au premier tour. Pour chacun des 370 tours suivants, le script décide avec les données déjà connues et exécute l’ordre au prix publié du tour suivant. Les prix observés restent fixes. Les trois références suivent les distributions publiques du marché, avec 1 000 tirages indépendants de la trajectoire par référence. Le tableau donne les médianes de leurs résultats.
 
 | Stratégie | Valeur finale | Rendement | Baisse maximale |
 | --- | ---: | ---: | ---: |
-| Stratégie actuelle, marge de 7 %, 100 unités max. | 30 509,64 | +75,61 % | 13,62 % |
+| Retournement sur A, B et C, marge de 7 %, 100 unités max. | 30 509,64 | +75,61 % | 13,62 % |
 | Anciens seuils, 100 unités max. | 26 853,44 | +54,56 % | 12,64 % |
 | Anciens seuils, 10 unités max. | 19 366,65 | +11,47 % | 16,90 % |
 | Garder le portefeuille | 18 521,60 | +6,61 % | 17,81 % |

@@ -1,6 +1,7 @@
 """Publie le tableau de bord et l’ordre établi sur le dernier tour."""
 
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,8 +14,18 @@ DATA_PATH = Path(__file__).resolve().parents[1] / "docs" / "data" / "observation
 
 
 def describe_order(prices, product, signal):
-    buy, sell = algorithm.signal_limits(prices, product)
     current = prices[-1]
+    if product in algorithm.LIQUIDATE_PRODUCTS:
+        if not math.isfinite(current) or current <= 0:
+            reason = "Prix indisponible pour la vente continue."
+        elif signal < 0:
+            reason = "Vente automatique à chaque tour jusqu’à épuisement du stock."
+        else:
+            reason = "Stock de C épuisé. Les rachats de C sont désactivés."
+        return {"price": current, "signal": signal, "buy_limit": None, "sell_limit": None,
+                "mode": "liquidation", "reason": reason}
+
+    buy, sell = algorithm.signal_limits(prices, product)
     reason = "Historique insuffisant pour établir un seuil."
     if signal > 0:
         reason = "Rebond dans la zone d’achat."
