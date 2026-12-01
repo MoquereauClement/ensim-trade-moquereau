@@ -11,6 +11,7 @@ import algorithm
 LEADERBOARD_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/main/docs/data/leaderboard.json"
 TRADERS = ("clement", "random_trader", "random_buyer", "random_seller")
 DATA_PATH = Path(__file__).resolve().parents[1] / "docs" / "data" / "observations.json"
+MARKET_HISTORY_WINDOW = 500  # Nombre maximal de tours dans le relevé du prof.
 
 
 def describe_order(prices, product, signal, stock):
@@ -70,6 +71,20 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
+def historical_limits(rows, products):
+    """Recalcule chaque seuil avec les prix que le bot pouvait voir à ce tour."""
+    limits = {}
+    for product in products:
+        series = [row[product] for row in rows]
+        buy, sell = [], []
+        for end in range(1, len(series) + 1):
+            low, high = algorithm.signal_limits(series[max(0, end - MARKET_HISTORY_WINDOW):end], product)
+            buy.append(low)
+            sell.append(high)
+        limits[product] = {"buy": buy, "sell": sell}
+    return limits
+
+
 def update_round(market, holdings, leaderboard, data_path=DATA_PATH, decision_path=algorithm.DECISION_PATH):
     history = market["history"]
     if not history:
@@ -91,11 +106,16 @@ def update_round(market, holdings, leaderboard, data_path=DATA_PATH, decision_pa
         raise ValueError("Le tour reçu est antérieur au dernier classement déjà enregistré.")
 
     product_names = market["products"]
+    # Conserve les anciens cours quand le flux public commence à glisser.
+    prices_by_turn = {entry["turn"]: entry for entry in data.get("market", {}).get("prices", [])}
+    prices_by_turn.update({entry["t"]: {"turn": entry["t"], **{name: entry[name] for name in product_names}} for entry in history})
+    price_history = [prices_by_turn[t] for t in sorted(prices_by_turn) if t <= turn]
     snapshot = {
         "turn": turn,
         "cash": holdings["money"],
         "stocks": {name: holdings["products"][name] for name in product_names},
-        "prices": [{"turn": entry["t"], **{name: entry[name] for name in product_names}} for entry in history],
+        "prices": price_history,
+        "thresholds": historical_limits(price_history, product_names),
     }
     ranking = {
         "turn": turn,

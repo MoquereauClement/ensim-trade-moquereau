@@ -285,19 +285,22 @@ function drawChart() {
   $('chart-point').textContent = [`Tour ${row.turn}`, ...selected].join(' · ');
 }
 
-function productChart(product, entries, signal) {
+function productChart(product, entries) {
   const container = element('div', undefined, 'price-chart');
   const canvas = element('canvas');
   const readout = element('p', undefined, 'price-readout');
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `Prix de ${product}. Utilise les flèches du clavier pour explorer les tours.`);
+  canvas.setAttribute('aria-label', `Prix et seuils de ${product}. Utilise les flèches du clavier pour explorer les tours.`);
   canvas.tabIndex = 0;
   container.append(canvas);
   let selected = entries.length - 1;
   let turnPosition;
-  const buy = signal.buy_limit;
-  const sell = signal.sell_limit;
-  const values = [...entries.map((row) => row[product]), buy, sell].filter(Number.isFinite);
+  const traces = [
+    { key: 'buy', color: '--trace-buy-limit', dash: [6, 4], width: 1.65 },
+    { key: 'sell', color: '--trace-sell-limit', dash: [6, 4], width: 1.65 },
+    { key: 'price', color: '--product-color', dash: [], width: 2 },
+  ];
+  const values = entries.flatMap((row) => traces.map(({ key }) => row[key])).filter(Number.isFinite);
   const low = Math.min(...values);
   const high = Math.max(...values);
   const margin = (high - low) * .10 || Math.max(Math.abs(low) * .05, .05);
@@ -313,7 +316,6 @@ function productChart(product, entries, signal) {
     ctx.scale(ratio, ratio);
     const style = getComputedStyle(canvas);
     const themed = (name) => style.getPropertyValue(name).trim();
-    const accent = themed('--product-color');
     const left = 48;
     const right = width - 11;
     const top = 12;
@@ -341,25 +343,32 @@ function productChart(product, entries, signal) {
       ctx.fillText(number.format(value), left - 6, y(value));
     }
     ctx.textAlign = 'center';
-    for (const i of new Set([0, Math.floor((entries.length - 1) / 2), entries.length - 1])) {
+    const ticks = width < 450 ? 3 : 6;
+    const tickIndices = new Set(Array.from({ length: ticks }, (_, i) => Math.round(i * (entries.length - 1) / (ticks - 1))));
+    for (const i of tickIndices) {
       ctx.fillText(entries[i].turn, turnPosition(entries[i].turn), height - 10);
     }
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 1.5;
-    if (Number.isFinite(buy)) horizontal(y(buy), themed('--trace-buy-limit'));
-    if (Number.isFinite(sell)) horizontal(y(sell), themed('--trace-sell-limit'));
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
-    ctx.beginPath();
-    entries.forEach((row, i) => {
-      const x = turnPosition(row.turn);
-      if (i === 0) ctx.moveTo(x, y(row[product]));
-      else ctx.lineTo(x, y(row[product]));
-    });
-    ctx.stroke();
+    for (const trace of traces) {
+      ctx.strokeStyle = themed(trace.color);
+      ctx.setLineDash(trace.dash);
+      ctx.lineWidth = trace.width;
+      ctx.beginPath();
+      let previous;
+      for (const row of entries) {
+        const value = row[trace.key];
+        if (!Number.isFinite(value)) { previous = undefined; continue; }
+        const x = turnPosition(row.turn);
+        if (previous === undefined) {
+          ctx.moveTo(x, y(value));
+        } else {
+          if (trace.key !== 'price') ctx.lineTo(x, y(previous));
+          ctx.lineTo(x, y(value));
+        }
+        previous = value;
+      }
+      ctx.stroke();
+    }
 
     const row = entries[selected];
     const x = turnPosition(row.turn);
@@ -371,11 +380,14 @@ function productChart(product, entries, signal) {
     ctx.lineTo(x, bottom);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(x, y(row[product]), 4, 0, 2 * Math.PI);
-    ctx.fillStyle = accent;
-    ctx.fill();
-    readout.textContent = `Tour ${row.turn} · Prix ${price.format(row[product])}`;
+    for (const { key, color } of traces) {
+      if (!Number.isFinite(row[key])) continue;
+      ctx.beginPath();
+      ctx.arc(x, y(row[key]), key === 'price' ? 4 : 3, 0, 2 * Math.PI);
+      ctx.fillStyle = themed(color);
+      ctx.fill();
+    }
+    readout.textContent = `Tour ${row.turn} · Prix ${price.format(row.price)} · Achat ≤ ${format(price, row.buy)} · Vente ≥ ${format(price, row.sell)}`;
   }
 
   canvas.addEventListener('pointermove', (event) => {
@@ -387,9 +399,11 @@ function productChart(product, entries, signal) {
   });
   canvas.addEventListener('pointerleave', () => { selected = entries.length - 1; draw(); });
   canvas.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    selected = Math.max(0, Math.min(entries.length - 1, selected + (event.key === 'ArrowLeft' ? -1 : 1)));
+    if (event.key === 'Home') selected = 0;
+    else if (event.key === 'End') selected = entries.length - 1;
+    else selected = Math.max(0, Math.min(entries.length - 1, selected + (event.key === 'ArrowLeft' ? -1 : 1)));
     draw();
   });
   container.redraw = draw;
@@ -413,7 +427,8 @@ function renderSignals() {
   $('signals-note').textContent = `Tour ${last.turn} · calcul du ${formatDate(last.at)}`;
   const maxRows = Number($('price-range').value);
   const history = data.market?.prices ?? [];
-  const recent = maxRows ? history.slice(-maxRows) : history;
+  const start = maxRows ? Math.max(0, history.length - maxRows) : 0;
+  const recent = history.slice(start);
   $('signals').replaceChildren(...Object.entries(last.products).map(([product, entry]) => {
     const card = element('article', undefined, 'card signal-card');
     card.dataset.product = product;
@@ -433,12 +448,24 @@ function renderSignals() {
       pair.append(element('dt', name), element('dd', format(price, value)));
       values.append(pair);
     }
-    card.append(heading, stock, values);
-    if (entry.mode === 'liquidation') card.append(element('p', 'Vente continue', 'sell-gap'));
-    else card.append(element('p', sellDistance(entry), 'sell-gap'));
-    const rows = recent.filter((row) => Number.isFinite(row[product]));
-    if (rows.length) card.append(...productChart(product, rows, entry));
-    card.append(element('p', entry.reason, 'signal-reason'));
+    const details = element('div', undefined, 'product-details');
+    details.append(heading, stock, values);
+    if (entry.mode === 'liquidation') details.append(element('p', 'Vente continue', 'sell-gap'));
+    else details.append(element('p', sellDistance(entry), 'sell-gap'));
+    details.append(element('p', entry.reason, 'signal-reason'));
+    card.append(details);
+    const thresholds = data.market?.thresholds?.[product];
+    const rows = recent.map((row, index) => ({
+      turn: row.turn,
+      price: row[product],
+      buy: thresholds?.buy[start + index],
+      sell: thresholds?.sell[start + index],
+    })).filter((row) => Number.isFinite(row.price));
+    if (rows.length) {
+      const plot = element('div', undefined, 'product-plot');
+      plot.append(...productChart(product, rows));
+      card.append(plot);
+    }
     return card;
   }));
 }

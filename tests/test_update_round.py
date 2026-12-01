@@ -6,10 +6,17 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from update_round import algorithm, update_round
+from update_round import algorithm, historical_limits, update_round
 
 
 class RoundUpdateTests(unittest.TestCase):
+    def test_historical_limits_do_not_use_later_prices(self):
+        rows = [{"turn": turn, "A": price} for turn, price in enumerate([5, 6, 5, 9], 1)]
+        limits = historical_limits(rows, ["A"])["A"]
+        self.assertEqual(limits["sell"][:2], [None, None])
+        self.assertAlmostEqual(limits["sell"][2], 5.58)
+        self.assertAlmostEqual(limits["sell"][3], 8.37)
+
     def test_an_order_and_its_explanation_are_recorded_once_per_round(self):
         timestamp = "2026-11-23T10:06:02Z"
         market = {
@@ -48,6 +55,7 @@ class RoundUpdateTests(unittest.TestCase):
             self.assertEqual(observation["market"]["cash"], holdings["money"])
             self.assertEqual(observation["market"]["stocks"], holdings["products"])
             self.assertEqual(observation["market"]["prices"][-1], {"turn": 371, "A": 9.8, "B": 10, "C": 1})
+            self.assertEqual(len(observation["market"]["thresholds"]["A"]["sell"]), 4)
 
             # Ajouter les nouvelles données au journal existant sans republier l'ordre.
             legacy = {key: value for key, value in observation.items() if key != "leaderboard"}
@@ -57,6 +65,11 @@ class RoundUpdateTests(unittest.TestCase):
             self.assertEqual(decision_path.read_bytes(), decision_before)
             self.assertFalse(update_round(market, holdings, leaderboard, data_path, decision_path))
             self.assertEqual(json.loads(data_path.read_text(encoding="utf-8")), observation)
+
+            # Un flux qui ne contient plus le premier cours ne le retire pas du graphique.
+            market["history"] = market["history"][1:]
+            self.assertTrue(update_round(market, holdings, leaderboard, data_path, decision_path))
+            self.assertEqual(json.loads(data_path.read_text(encoding="utf-8"))["market"]["prices"], observation["market"]["prices"])
 
     def test_mismatched_feeds_cannot_overwrite_the_last_record(self):
         market = {"generated_at": "2026-11-23T10:06:02Z", "history": [{"t": 371}]}

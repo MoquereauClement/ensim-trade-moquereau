@@ -31,7 +31,7 @@
   --trace-buyer: #8044a7;
   --trace-seller: #a65324;
   --trace-buy-limit: #28764a;
-  --trace-sell-limit: #ae522e;
+  --trace-sell-limit: #b53342;
   --chart-muted: #496456;
   --chart-grid: #dbe6dd;
   --chart-cursor: #798b80;
@@ -69,7 +69,7 @@
   --trace-buyer: #d1abff;
   --trace-seller: #ffa76f;
   --trace-buy-limit: #76d6a4;
-  --trace-sell-limit: #ffa77c;
+  --trace-sell-limit: #ff8994;
   --chart-muted: #a0b8a9;
   --chart-grid: #31453a;
   --chart-cursor: #6d8d7d;
@@ -156,8 +156,10 @@ input[type="range"] { accent-color: var(--accent); max-width: 40%; }
 #chart-point { white-space: normal; flex: 1 1 18rem; }
 
 .signals-section > .section-heading { margin-bottom: .75rem; }
-.signals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
-.signal-card { border-top: 3px solid var(--product-color, var(--accent)); }
+.signals { display: grid; gap: .9rem; }
+.signal-card { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); align-items: start; gap: clamp(.85rem, 2vw, 1.7rem); border-top: 3px solid var(--product-color, var(--accent)); }
+.product-details { min-width: 0; }
+.product-plot { min-width: 0; }
 .signal-card[data-product="A"] { --product-color: var(--product-a); }
 .signal-card[data-product="B"] { --product-color: var(--product-b); }
 .signal-card[data-product="C"] { --product-color: var(--product-c); }
@@ -172,9 +174,9 @@ input[type="range"] { accent-color: var(--accent); max-width: 40%; }
 .sell-key { height: 0; border-top: 2px dashed var(--trace-sell-limit); background: none; }
 .stock-line { margin-top: .65rem; color: var(--muted); font-size: .9rem; }
 .stock-line strong { color: var(--text); }
-.price-chart { height: 169px; margin: .75rem 0 .1rem; }
+.price-chart { height: 240px; margin-bottom: .15rem; }
 .price-readout, .signal-reason { color: var(--muted); font-size: .86rem; line-height: 1.4; }
-.price-readout { min-height: 1.65rem; font-variant-numeric: tabular-nums; }
+.price-readout { min-height: 1.65rem; padding-left: .55rem; font-variant-numeric: tabular-nums; }
 .sell-gap { color: var(--orange); background: var(--orange-surface); border-left: 2px solid currentColor; padding: .42rem .48rem; font-size: .87rem; line-height: 1.4; margin: .4rem 0 .5rem; border-radius: .18rem; }
 .badge { display: inline-block; font-size: .82rem; font-weight: 740; border-radius: .3rem; padding: .28rem .46rem; background: var(--surface-alt); color: var(--muted); white-space: nowrap; }
 .badge.buy, .leaderboard-position { background: var(--accent-surface); color: var(--accent); }
@@ -208,7 +210,7 @@ tbody tr:hover:not(.leaderboard-own) { background: var(--surface-alt); }
   .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .metric:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .metric:nth-child(3) { border-left: none; }
-  .signals { grid-template-columns: 1fr; }
+  .signal-card { grid-template-columns: minmax(0, 1fr); }
   .price-chart { height: 200px; }
 }
 @media (max-width: 560px) {

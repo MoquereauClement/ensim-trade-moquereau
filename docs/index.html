@@ -13,8 +13,8 @@
       document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : preference;
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=poste-marche">
-  <script src="./dashboard.js?v=stock-200" defer></script>
+  <link rel="stylesheet" href="./style.css?v=historique-produits">
+  <script src="./dashboard.js?v=historique-produits" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -66,14 +66,14 @@
     <section class="signals-section" id="produits" aria-labelledby="signals-title">
       <div class="section-heading">
         <div><h2 id="signals-title">Positions et prix par produit</h2><p id="signals-note">Derniers ordres calculés</p></div>
-        <label class="filter" for="price-range">Historique <select id="price-range"><option value="30">30 tours</option><option value="60" selected>60 tours</option><option value="120">120 tours</option><option value="0">Tous les tours</option></select></label>
+        <label class="filter" for="price-range">Historique <select id="price-range"><option value="0" selected>Tous les tours</option><option value="120">120 tours</option><option value="60">60 tours</option><option value="30">30 tours</option></select></label>
       </div>
       <ul class="legend price-legend" aria-label="Légende des courbes">
         <li><span class="price-key" aria-hidden="true"></span>Prix observé</li>
-        <li><span class="price-key buy-key" aria-hidden="true"></span>Seuil d’achat actuel</li>
-        <li><span class="price-key sell-key" aria-hidden="true"></span>Seuil de vente actuel</li>
+        <li><span class="price-key buy-key" aria-hidden="true"></span>Seuil d’achat</li>
+        <li><span class="price-key sell-key" aria-hidden="true"></span>Seuil de vente</li>
       </ul>
-      <p class="price-guide">Pour A et B, le bot vend le surplus au-dessus de 200 unités dès que le prix dépasse le seuil. À 200 unités ou moins, il attend la confirmation d’un sommet.</p>
+      <p class="price-guide">Les seuils sont recalculés pour chaque tour avec la règle actuelle et les prix connus à ce moment-là. Pour C, ils servent de repères pendant la vente continue.</p>
       <div class="signals" id="signals"><p class="empty">En attente du premier calcul.</p></div>
     </section>
 
