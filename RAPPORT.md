@@ -16,7 +16,7 @@ Pour les trois produits, le seuil d’achat est la cible majorée de 7 % et le s
 
 Le plafond est de 100 unités par produit et par tour. Les ventes sont limitées au stock. Les achats se partagent le budget dans l’ordre A, B, C et laissent une réserve de 50 au prix observé. Le prix d’exécution du tour suivant peut changer le montant effectivement dépensé.
 
-Le 30 novembre, le mode de vente continue a remplacé les signaux de C dans le bot. Il envoie jusqu’à 100 unités à vendre par tour jusqu’à épuisement du stock. Les rachats de C sont désactivés. Pour A et B, avec un stock supérieur à 200 unités, le bot vend le surplus dès que le prix observé dépasse le seuil de vente, jusqu’à 100 unités par ordre. À 200 unités ou moins, il attend la confirmation du sommet. Le calcul se fonde sur le dernier stock publié. Ces changements sont postérieurs à la simulation historique ci-dessous.
+Le 30 novembre, C est passé temporairement en vente continue. Le 1er décembre, il a repris la stratégie de retournement, à l’achat comme à la vente. Pour A et B, avec un stock supérieur à 200 unités, le bot vend le surplus dès que le prix observé dépasse le seuil de vente, jusqu’à 100 unités par ordre. À 200 unités ou moins, il attend la confirmation du sommet. Le calcul se fonde sur le dernier stock publié. Ces changements sont postérieurs à la simulation historique ci-dessous.
 
 ## Simulation historique
 

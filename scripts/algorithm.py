@@ -11,7 +11,7 @@ MIN_MONEY_RESERVE = 50 # never let a buy signal spend below this much money
 TARGET_TOLERANCE = 0.07  # Marge commune pour A, B et C, à l'achat et à la vente
 TRADE_SIGNAL = 1.0  # 100 unités maximum par ordre
 DIRECT_SALE_STOCK_THRESHOLD = 200
-LIQUIDATE_PRODUCTS = frozenset({"C"})  # Vendre à chaque tour jusqu'à épuisement du stock.
+LIQUIDATE_PRODUCTS = frozenset()  # Aucun produit en vente continue.
 CYCLE_RULES = {
     "B": {"drop": 0.174, "rise": 0.349, "reversal": 0.05},
     "C": {"drop": 0.400, "rise": 0.565, "reversal": 0.10},

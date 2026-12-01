@@ -44,9 +44,9 @@ class RoundUpdateTests(unittest.TestCase):
             decision = json.loads(decision_path.read_text(encoding="utf-8"))
             self.assertEqual(observation["decisions"][0]["products"]["A"]["signal"], 1.0)
             self.assertEqual(decision["A"], 1.0)
-            self.assertEqual(decision["C"], -1.0)
+            self.assertEqual(decision["C"], 0.0)
             c = observation["decisions"][0]["products"]["C"]
-            self.assertEqual(c["mode"], "liquidation")
+            self.assertNotIn("mode", c)
             self.assertIsNone(c["sell_limit"])
             self.assertEqual(observation["performance"][0]["values"], {"clement": 18000, "random_trader": 17000})
             self.assertEqual(observation["leaderboard"], {
@@ -65,6 +65,14 @@ class RoundUpdateTests(unittest.TestCase):
             self.assertEqual(decision_path.read_bytes(), decision_before)
             self.assertFalse(update_round(market, holdings, leaderboard, data_path, decision_path))
             self.assertEqual(json.loads(data_path.read_text(encoding="utf-8")), observation)
+
+            # Désactiver la vente continue doit annuler l’ordre pour le tour suivant.
+            with patch.object(algorithm, "LIQUIDATE_PRODUCTS", frozenset({"C"})):
+                self.assertTrue(update_round(market, holdings, leaderboard, data_path, decision_path))
+            self.assertEqual(json.loads(decision_path.read_text(encoding="utf-8"))["C"], -1.0)
+            self.assertTrue(update_round(market, holdings, leaderboard, data_path, decision_path))
+            self.assertEqual(json.loads(decision_path.read_text(encoding="utf-8"))["C"], 0.0)
+            self.assertEqual(len(json.loads(data_path.read_text(encoding="utf-8"))["decisions"]), 1)
 
             # Un flux qui ne contient plus le premier cours ne le retire pas du graphique.
             market["history"] = market["history"][1:]
