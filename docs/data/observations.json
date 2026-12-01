@@ -1022,7 +1022,7 @@
     },
     {
       "turn": 400,
-      "at": "2026-12-01T14:14:51Z",
+      "at": "2026-12-01T15:13:29Z",
       "products": {
         "A": {
           "price": 5.4151,
@@ -1042,11 +1042,10 @@
         },
         "C": {
           "price": 1.1361,
-          "signal": -1.0,
-          "buy_limit": null,
-          "sell_limit": null,
-          "mode": "liquidation",
-          "reason": "Vente automatique à chaque tour jusqu’à épuisement du stock."
+          "signal": 0.0,
+          "buy_limit": 0.8794757999999999,
+          "sell_limit": 1.1723649749999998,
+          "reason": "Aucun retournement sur les trois derniers prix."
         }
       }
     }
