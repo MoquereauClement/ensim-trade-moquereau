@@ -1129,6 +1129,16 @@
         "random_buyer": 20713.17,
         "random_seller": 18005.8
       }
+    },
+    {
+      "turn": 484,
+      "at": "2026-12-30T08:53:13Z",
+      "values": {
+        "clement": 23179.7,
+        "random_trader": 20062.84,
+        "random_buyer": 20672.51,
+        "random_seller": 18005.8
+      }
     }
   ],
   "decisions": [
@@ -4028,14 +4038,43 @@
           "reason": "Aucun retournement sur les trois derniers prix."
         }
       }
+    },
+    {
+      "turn": 484,
+      "at": "2026-12-30T16:28:09Z",
+      "products": {
+        "A": {
+          "price": 5.3657,
+          "signal": 0.0,
+          "buy_limit": 4.479234000000001,
+          "sell_limit": 5.469236999999999,
+          "reason": "Stock supérieur à 200. Le prix actuel doit dépasser le seuil de vente.",
+          "mode": "direct_sale"
+        },
+        "B": {
+          "price": 13.8663,
+          "signal": 0.0,
+          "buy_limit": 11.452716324000003,
+          "sell_limit": 13.95207297,
+          "reason": "Stock supérieur à 200. Le prix actuel doit dépasser le seuil de vente.",
+          "mode": "direct_sale"
+        },
+        "C": {
+          "price": 0.5015,
+          "signal": 0.0,
+          "buy_limit": 0.4951104,
+          "sell_limit": 0.7801212,
+          "reason": "Aucun retournement sur les trois derniers prix."
+        }
+      }
     }
   ],
   "market": {
-    "turn": 483,
-    "cash": 8152.54315047019,
+    "turn": 484,
+    "cash": 9539.17752609971,
     "stocks": {
       "A": 400.0,
-      "B": 900.0,
+      "B": 800.0,
       "C": 800.0
     },
     "prices": [
@@ -6936,6 +6975,12 @@
         "A": 5.1817,
         "B": 14.066,
         "C": 0.5409
+      },
+      {
+        "turn": 484,
+        "A": 5.3657,
+        "B": 13.8663,
+        "C": 0.5015
       }
     ],
     "thresholds": {
@@ -7026,6 +7071,7 @@
           4.574143,
           4.574143,
           4.511548,
+          4.479234000000001,
           4.479234000000001,
           4.479234000000001,
           4.479234000000001,
@@ -7908,6 +7954,7 @@
           5.469236999999999,
           5.469236999999999,
           5.469236999999999,
+          5.469236999999999,
           5.469236999999999
         ]
       },
@@ -8317,6 +8364,7 @@
           10.957511978000001,
           10.957511978000001,
           10.957511978000001,
+          11.452716324000003,
           11.452716324000003,
           11.452716324000003,
           11.452716324000003,
@@ -8880,6 +8928,7 @@
           13.95207297,
           13.95207297,
           13.95207297,
+          13.95207297,
           13.95207297
         ]
       },
@@ -9363,6 +9412,7 @@
           0.5723429999999999,
           0.5723429999999999,
           0.5723429999999999,
+          0.4951104,
           0.4951104,
           0.4951104,
           0.4951104,
@@ -9852,145 +9902,146 @@
           0.7801212,
           0.7801212,
           0.7801212,
+          0.7801212,
           0.7801212
         ]
       }
     }
   },
   "leaderboard": {
-    "turn": 483,
-    "at": "2026-12-30T01:04:56Z",
+    "turn": 484,
+    "at": "2026-12-30T08:53:13Z",
     "rows": [
       {
         "id": "taharachedi",
         "name": "Taha Rachedi",
-        "total_value": 28321.87,
+        "total_value": 28208.4,
         "baseline": false
       },
       {
         "id": "gaspard",
         "name": "Gaspard Bourdas Rougeault",
-        "total_value": 27422.44,
-        "baseline": false
-      },
-      {
-        "id": "paul_transon",
-        "name": "Paul Transon",
-        "total_value": 25878.55,
+        "total_value": 27613.84,
         "baseline": false
       },
       {
         "id": "eric-lefebvre",
         "name": "Eric Lefebvre",
-        "total_value": 25701.36,
+        "total_value": 26060.83,
+        "baseline": false
+      },
+      {
+        "id": "paul_transon",
+        "name": "Paul Transon",
+        "total_value": 25671.02,
         "baseline": false
       },
       {
         "id": "mayahamdy",
         "name": "Maya Hamdy",
-        "total_value": 25605.84,
-        "baseline": false
-      },
-      {
-        "id": "baha_affes",
-        "name": "Baha Eddine Affes",
-        "total_value": 24940.64,
+        "total_value": 25546.74,
         "baseline": false
       },
       {
         "id": "franck",
         "name": "Franck Nana Talom",
-        "total_value": 24590.98,
+        "total_value": 24742.99,
+        "baseline": false
+      },
+      {
+        "id": "baha_affes",
+        "name": "Baha Eddine Affes",
+        "total_value": 24741.42,
         "baseline": false
       },
       {
         "id": "joel",
         "name": "Joel Tchinda Tapa",
-        "total_value": 24389.79,
+        "total_value": 24251.32,
         "baseline": false
       },
       {
         "id": "e2606220",
         "name": "Oumayma Brahmi",
-        "total_value": 23952.74,
+        "total_value": 24096.34,
         "baseline": false
       },
       {
         "id": "omar-elmoujahid",
         "name": "Omar El-Moujahid",
-        "total_value": 23786.2,
+        "total_value": 23958.96,
         "baseline": false
       },
       {
         "id": "molivier",
         "name": "Mateo Olivier",
-        "total_value": 23479.23,
+        "total_value": 23588.29,
         "baseline": false
       },
       {
         "id": "clement",
         "name": "Clement Moquereau",
-        "total_value": 23317.39,
-        "baseline": false
-      },
-      {
-        "id": "ismail_achibat",
-        "name": "Ismail Achibat",
-        "total_value": 22778.93,
+        "total_value": 23179.7,
         "baseline": false
       },
       {
         "id": "adamhassen",
         "name": "Adam Hassen",
-        "total_value": 22587.49,
+        "total_value": 22534.75,
+        "baseline": false
+      },
+      {
+        "id": "ismail_achibat",
+        "name": "Ismail Achibat",
+        "total_value": 22461.24,
         "baseline": false
       },
       {
         "id": "salmazaime",
         "name": "Salma Zaime",
-        "total_value": 21652.8,
+        "total_value": 21835.56,
         "baseline": false
       },
       {
         "id": "hendzormati",
         "name": "Hend Zormati",
-        "total_value": 21014.19,
+        "total_value": 20984.87,
         "baseline": false
       },
       {
         "id": "random_buyer",
         "name": "random_buyer",
-        "total_value": 20713.17,
+        "total_value": 20672.51,
+        "baseline": true
+      },
+      {
+        "id": "random_trader",
+        "name": "random_trader",
+        "total_value": 20062.84,
         "baseline": true
       },
       {
         "id": "lodesthard",
         "name": "Gabriel Brault",
-        "total_value": 20315.65,
+        "total_value": 19898.14,
         "baseline": false
-      },
-      {
-        "id": "random_trader",
-        "name": "random_trader",
-        "total_value": 19635.29,
-        "baseline": true
       },
       {
         "id": "warren",
         "name": "Warren Samir Betchem Ngon",
-        "total_value": 19300.22,
+        "total_value": 19223.22,
         "baseline": false
       },
       {
         "id": "aziz",
         "name": "Bel Hadj Salah",
-        "total_value": 19234.68,
+        "total_value": 18966.47,
         "baseline": false
       },
       {
         "id": "tester",
         "name": "ENSIM tester",
-        "total_value": 18552.41,
+        "total_value": 18654.06,
         "baseline": false
       },
       {
